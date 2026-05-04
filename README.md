@@ -2,66 +2,58 @@
 
 ## Overview
 
-This project implements a complete metric-semantic reconstruction pipeline to estimate **3D Oriented Bounding Boxes (OBBs)** of small desktop components using multi-view RGB images.
+A full metric-semantic reconstruction workflow that recovers **3D Oriented Bounding Boxes (OBBs)** for small components on a desktop scene from multi-view RGB imagery.
 
-Instead of relying on heavy deep learning detection models, this work follows a **geometry-first approach**, using multi-view triangulation and classical computer vision techniques to achieve accurate 3D localization.
+Rather than leaning on large deep-learning detectors, the project takes a **geometry-first route** — combining multi-view triangulation with classical computer vision to produce accurate 3D localisation while keeping the stack lightweight.
 
 ---
 
 ## Problem Statement
 
-Given:
+**Inputs**
 
-* 16 posed RGB images (2560 × 1440 resolution)
-* Camera intrinsics and camera-to-world poses
+* 16 posed RGB frames at 2560 × 1440 resolution
+* Camera intrinsic matrix and camera-to-world pose for each frame
 
-Goal:
+**Targets**
 
 * Estimate 3D OBBs for:
-
   * `ethernet_socket`
   * `power_socket`
-* Validate pipeline using:
-
-  * `vga_socket` (ground truth provided)
+* Use `vga_socket` (ground truth supplied) as the validation benchmark
 
 ---
 
 ## Approach
 
-The pipeline consists of the following steps:
+The pipeline runs in five stages:
 
 1. **Manual 2D Annotation**
-
-   * Bounding boxes marked on two selected frames
+   * Tight bounding boxes drawn on two carefully chosen frames
 
 2. **Multi-View Triangulation**
+   * Grid-sampled point correspondences within each bounding box
+   * 3D points recovered via the Direct Linear Transform (DLT)
 
-   * Grid-based correspondence inside bounding boxes
-   * DLT (Direct Linear Transform) used to reconstruct 3D points
-
-3. **Outlier Removal**
-
-   * Median Absolute Deviation (MAD) filtering
+3. **Outlier Rejection**
+   * Robust filtering using Median Absolute Deviation (MAD)
 
 4. **OBB Fitting**
+   * Orientation extracted by Principal Component Analysis
+   * A physical depth prior compensates for the near-planar point spread
 
-   * PCA-based orientation estimation
-   * Depth prior used due to planar structure
-
-5. **Output Generation**
-
-   * Results exported in required `answers.json` format
+5. **Result Export**
+   * Final output written in the prescribed `answers.json` schema
 
 ---
 
 ## Key Features
 
-* No dependency on object detection models (GroundingDINO/SAM not required)
-* Lightweight and fast (runs fully on Google Colab)
-* Modular Python implementation
-* Robust to small object sizes
-* Achieves **< 5 cm center error** on validation
+* Free of any dependency on object-detection backbones (no GroundingDINO, no SAM)
+* Compact and quick — the whole pipeline runs end-to-end on Google Colab
+* Cleanly modular Python codebase
+* Handles small-object targets reliably
+* Validation reaches **sub-5 cm centre error**
 
 ---
 
@@ -96,15 +88,15 @@ project/
 
 ## How to Run
 
-### Option 1: Google Colab (Recommended)
+### Option 1: Google Colab (recommended)
 
-Open the notebook:
+Launch the notebook at:
 
 ```
 notebook/final_pipeline.ipynb
 ```
 
-Run all cells sequentially.
+and execute the cells in order.
 
 ---
 
@@ -119,11 +111,11 @@ python src/run_pipeline.py
 
 ## Results
 
-* Accurate 3D reconstruction of connector ports
-* Successful validation using VGA socket ground truth
-* Sub-centimeter level accuracy achieved
+* Accurate 3D recovery of all targeted connector ports
+* VGA socket ground truth confirms the pipeline behaves as intended
+* Centre accuracy reaches the sub-centimetre regime
 
-### Output Format
+### Output Schema
 
 ```json
 {
@@ -155,21 +147,21 @@ python src/run_pipeline.py
 
 ## Notes
 
-* Dataset is not included due to size constraints
-* Camera poses are provided in `poses.json`
-* Depth prior (6 mm) is used for all connector types
+* Image data is omitted from the repo due to its size
+* Per-frame poses are stored in `poses.json`
+* All connector types share a 6 mm depth prior
 
 ---
 
 ## Future Improvements
 
-* Automate 2D annotation using segmentation models
-* Improve robustness with multi-frame triangulation
-* Extend to full scene reconstruction
+* Replace manual 2D annotation with a segmentation-driven step
+* Strengthen robustness by triangulating across more than two frames
+* Scale the pipeline up to reconstruct the entire scene
 
 ---
 
-## Author
+## Authors
 
-K Aadarsh, P Himaja
+Panth Satish Kumar, Thotapalli Naveen
 CP260 — Robotic Perception (2026)
